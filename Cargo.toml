@@ -3,7 +3,7 @@ name = "bevy_jolt"
 version = "0.1.0"
 edition = "2021"
 description = "Safe Bevy integration for Jolt Physics (world management, body API, schedule wiring)"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [workspace]
 members = ["jolt_sys"]
