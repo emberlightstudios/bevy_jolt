@@ -28,6 +28,7 @@ struct ContactDemo {
 }
 
 fn spawn_contact_scene(mut commands: Commands) {
+    // Floor: 200 x 2 x 200 m fixed slab.
     let floor = commands
         .spawn((
             Transform::from_xyz(0.0, -1.0, 0.0),
@@ -44,6 +45,7 @@ fn spawn_contact_scene(mut commands: Commands) {
             JoltSensor,
         ))
         .id();
+    // Ball: 0.5 m dynamic sphere dropped from 5 m.
     let ball = commands
         .spawn((
             Transform::from_xyz(0.0, 5.0, 0.0),

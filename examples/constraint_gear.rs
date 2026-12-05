@@ -28,10 +28,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: face-on, 5 m out at 5.5 m up, looking at the discs.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 5.5, 5.0).looking_at(Vec3::new(0.0, 3.0, 0.0), Dir3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -39,6 +41,7 @@ fn spawn_scene(
         },
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab.
     let floor = commands
         .spawn((
             Mesh3d(meshes.add(Cuboid::new(200.0, 2.0, 200.0))),
@@ -48,6 +51,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
         ))
         .id();
+    // On-screen title.
     commands.spawn((
         Text::new("Gear Constraint"),
         Node {
@@ -65,6 +69,7 @@ fn spawn_scene(
     let face_rotation = Quat::from_rotation_x(core::f32::consts::FRAC_PI_2);
     let disc1_mesh = meshes.add(Cylinder::new(DISC1_RADIUS, 0.15));
     let disc1_face = materials.add(Color::srgb(0.8, 0.7, 0.2));
+    // Disc 1: large driven disc hanging off hinge 1.
     let disc1 = commands
         .spawn((
             Transform::from_translation(DISC1_POS).with_rotation(face_rotation),
@@ -86,6 +91,7 @@ fn spawn_scene(
         .id();
     let disc2_mesh = meshes.add(Cylinder::new(DISC2_RADIUS, 0.15));
     let disc2_face = materials.add(Color::srgb(0.2, 0.7, 0.8));
+    // Disc 2: small disc gear-coupled to disc 1 at 2:1.
     let disc2 = commands
         .spawn((
             Transform::from_translation(DISC2_POS).with_rotation(face_rotation),
@@ -100,6 +106,7 @@ fn spawn_scene(
             )],
         ))
         .id();
+    // Hinge 1: pins disc 1 to the floor at its hub.
     let hinge1 = commands
         .spawn(JoltJoint::hinge(
             floor,
@@ -112,6 +119,7 @@ fn spawn_scene(
             JointSpace::World,
         ))
         .id();
+    // Hinge 2: pins disc 2 to the floor at its hub.
     let hinge2 = commands
         .spawn(JoltJoint::hinge(
             floor,
@@ -124,6 +132,7 @@ fn spawn_scene(
             JointSpace::World,
         ))
         .id();
+    // Gear joint: couples disc 1 to disc 2 at a 2:1 ratio.
     commands.spawn(JoltJoint::gear(
         disc1,
         disc2,

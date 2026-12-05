@@ -31,6 +31,7 @@ fn spawn_ccd_scene(mut commands: Commands, mut demo: ResMut<CcdDemo>) {
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(0.05, 2.0, 5.0)),
     ));
+    // Plain bullet: fast sphere without CCD, tunnels through the wall.
     let plain_bullet = commands
         .spawn((
             Transform::from_xyz(-10.0, 1.0, -1.0),
@@ -39,6 +40,7 @@ fn spawn_ccd_scene(mut commands: Commands, mut demo: ResMut<CcdDemo>) {
             JoltShape::sphere(0.15),
         ))
         .id();
+    // CCD bullet: same speed with sweeping, stops at the wall.
     let ccd_bullet = commands
         .spawn((
             Transform::from_xyz(-10.0, 1.0, 1.0),

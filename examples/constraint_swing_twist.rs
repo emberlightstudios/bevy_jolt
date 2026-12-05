@@ -39,10 +39,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: watches the arm from 3.5 m up and 10 m back.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(3.0, 3.5, 10.0).looking_at(Vec3::new(0.0, 3.0, 0.0), Dir3::Y),
     ));
+    // Directional light over the shoulder and arm.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -50,6 +52,7 @@ fn spawn_scene(
         },
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(200.0, 2.0, 200.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.35, 0.35, 0.38))),
@@ -57,6 +60,7 @@ fn spawn_scene(
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // On-screen label naming the demo.
     commands.spawn((
         Text::new("swing-twist (arm)"),
         Node {
@@ -79,6 +83,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::splat(0.25)),
         ))
         .id();
+    // Arm: dynamic capsule hanging from the shoulder anchor.
     let arm = commands
         .spawn((
             //Mesh3d(meshes.add(Capsule3d::new(0.2, 1.0))),
@@ -95,6 +100,7 @@ fn spawn_scene(
     // on both sides would center rest; differing vectors offset it.
     let arm_axis = (ARM_SPAWN - ANCHOR).normalize();
     let plane_axis = arm_axis.cross(Vec3::Z).normalize();
+    // Joint: swing-twist shoulder with cone and twist limits on the arm.
     let joint = commands
         .spawn(JoltJoint::swing_twist(
             shoulder,

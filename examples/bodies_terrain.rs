@@ -26,10 +26,12 @@ struct TerrainDemo {
 }
 
 fn spawn_terrain_scene(mut commands: Commands, mut demo: ResMut<TerrainDemo>) {
+    // Camera: looks down the hills from 14 m back and 8 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 8.0, 14.0).looking_at(Vec3::new(0.0, 0.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(6.0, 12.0, 8.0).looking_at(Vec3::ZERO, Vec3::Y),
@@ -41,6 +43,7 @@ fn spawn_terrain_scene(mut commands: Commands, mut demo: ResMut<TerrainDemo>) {
             field_heights.push((grid_x as f32 * 0.9).sin() + (grid_z as f32 * 1.1).cos());
         }
     }
+    // Terrain: 16 x 16 sine heightfield, 1 m cells, fixed at the origin.
     commands.spawn((
         Transform::from_xyz(0.0, 0.0, 0.0),
         JoltBody::fixed(0),

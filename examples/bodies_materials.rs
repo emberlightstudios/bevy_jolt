@@ -26,19 +26,23 @@ struct BounceDemo {
 }
 
 fn spawn_bounce_scene(mut commands: Commands, mut demo: ResMut<BounceDemo>) {
+    // Camera: 12 m back, 3 m up, aimed at the drop point.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 3.0, 12.0).looking_at(Vec3::new(0.0, 2.0, 0.0), Vec3::Y),
     ));
+    // Directional light from above and to the right.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab for the balls to bounce on.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Superball: bouncy dynamic sphere (restitution 0.9), dropped from 5 m.
     let superball = commands
         .spawn((
             Transform::from_xyz(-2.0, 5.0, 0.0),
@@ -47,6 +51,7 @@ fn spawn_bounce_scene(mut commands: Commands, mut demo: ResMut<BounceDemo>) {
             JoltShape::sphere(0.5),
         ))
         .id();
+    // Deadball: default-restitution dynamic sphere, dropped from the same height.
     let deadball = commands
         .spawn((
             Transform::from_xyz(2.0, 5.0, 0.0),

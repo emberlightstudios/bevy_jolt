@@ -28,10 +28,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: looks at the platform from 11 m back and 4 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 4.0, 11.0).looking_at(Vec3::new(0.0, 2.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -39,6 +41,7 @@ fn spawn_scene(
         },
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: fixed 200 x 2 x 200 m slab with matching mesh.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(200.0, 2.0, 200.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.35, 0.35, 0.38))),
@@ -46,6 +49,7 @@ fn spawn_scene(
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Hint text overlay in the top-left corner.
     commands.spawn((
         Text::new("kinematic (moving platform)"),
         Node {
@@ -56,6 +60,7 @@ fn spawn_scene(
         },
     ));
 
+    // Platform: blue kinematic slab that shuttles side to side.
     let platform = commands
         .spawn((
             Mesh3d(meshes.add(Cuboid::new(6.0, 0.4, 3.0))),
@@ -69,6 +74,7 @@ fn spawn_scene(
             },
         ))
         .id();
+    // Ball: orange dynamic sphere riding on the platform.
     let ball = commands
         .spawn((
             Mesh3d(meshes.add(Sphere::new(0.4))),

@@ -46,10 +46,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: chase view, starting 7 m up and 14 m behind the car.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 7.0, 14.0).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
     ));
+    // Directional light over the terrain and car.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -67,6 +69,7 @@ fn spawn_scene(
             field_heights.push(terrain_height(world_x, world_z));
         }
     }
+    // Ground: 62 m square bumpy heightfield, flat near the origin.
     commands.spawn((
         Mesh3d(meshes.add(terrain_mesh(&field_heights))),
         MeshMaterial3d(materials.add(Color::srgb(0.35, 0.42, 0.3))),
@@ -84,6 +87,7 @@ fn spawn_scene(
     };
     car_spec.transmission.shift_up_rpm = 5200.0;
     car_spec.transmission.switch_time = 0.25;
+    // Car chassis: tuned red 1.8 x 1.2 x 4.4 m body; wheels are raycasts.
     commands.spawn((
         Car,
         Mesh3d(meshes.add(Cuboid::new(1.8, 1.2, 4.4))),

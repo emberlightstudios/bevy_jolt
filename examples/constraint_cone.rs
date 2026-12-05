@@ -29,10 +29,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: 10 m out at 3.5 m up, looking at the anchor.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 3.5, 10.0).looking_at(Vec3::new(0.0, 3.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -40,6 +42,7 @@ fn spawn_scene(
         },
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(200.0, 2.0, 200.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.35, 0.35, 0.38))),
@@ -47,6 +50,7 @@ fn spawn_scene(
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // On-screen title.
     commands.spawn((
         Text::new("Cone constraint"),
         Node {
@@ -57,6 +61,7 @@ fn spawn_scene(
         },
     ));
 
+    // Anchor: fixed 0.4 m cube the ball hangs from.
     let anchor = commands
         .spawn((
             Mesh3d(meshes.add(Cuboid::new(0.4, 0.4, 0.4))),
@@ -68,6 +73,7 @@ fn spawn_scene(
         .id();
 
     let dir = Dir3::new(ANCHOR - BALL_SPAWN).expect("cone anchor and ball must differ");
+    // Ball: dynamic sphere held inside the cone.
     let ball = commands
         .spawn((
             Mesh3d(meshes.add(Sphere::new(0.3))),
@@ -81,6 +87,7 @@ fn spawn_scene(
             },
         ))
         .id();
+    // Cone joint: limits the ball's swing to 0.35 rad around the anchor.
     let _joint = commands
         .spawn(JoltJoint::cone(
             anchor,

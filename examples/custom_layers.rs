@@ -34,11 +34,13 @@ struct LayerDemoBodies {
 }
 
 fn spawn_layer_demo(mut commands: Commands) {
+    // Ground: 200 x 2 x 200 m fixed slab on the ground layer.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(GROUND_LAYER),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Normal box: dynamic 1 m cube on the body layer.
     let normal_box = commands
         .spawn((
             Transform::from_xyz(-1.0, 3.0, 0.0),

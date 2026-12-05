@@ -36,10 +36,12 @@ fn spawn_float_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: looks at the waterline from 12 m back and 3 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 3.0, 12.0).looking_at(Vec3::new(0.0, -1.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
@@ -56,11 +58,13 @@ fn spawn_float_scene(
         })),
         Transform::from_xyz(0.0, 0.0, 0.0),
     ));
+    // Floor: fixed 200 x 2 x 200 m slab well below the waterline.
     commands.spawn((
         Transform::from_xyz(0.0, -6.0, 0.0),
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Floater: buoyant box that rises to the surface.
     let floater = commands
         .spawn((
             Transform::from_xyz(-2.0, -3.0, 0.0).with_rotation(Quat::from_euler(
@@ -76,6 +80,7 @@ fn spawn_float_scene(
             },
         ))
         .id();
+    // Sinker: plain dynamic box that drops to the floor.
     let sinker = commands
         .spawn((
             Transform::from_xyz(2.0, -3.0, 0.0),

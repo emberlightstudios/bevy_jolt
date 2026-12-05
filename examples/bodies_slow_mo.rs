@@ -32,19 +32,23 @@ struct SlowMoPhase {
 }
 
 fn spawn_slow_mo_scene(mut commands: Commands) {
+    // Camera: 9 m back and 3 m up, aimed at the ball's resting height.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 3.0, 9.0).looking_at(Vec3::new(0.0, 1.5, 0.0), Vec3::Y),
     ));
+    // Directional light from above and to the right.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(3.0, 8.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab for the ball to bounce on.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Ball: bouncy dynamic sphere (restitution 0.9), dropped from 5 m.
     commands.spawn((
         Transform::from_xyz(0.0, 5.0, 0.0),
         JoltBody::dynamic(0),
@@ -93,6 +97,7 @@ fn toggle_slow_mo(
 struct SlowMoText;
 
 fn spawn_overlay(mut commands: Commands) {
+    // Overlay text: shows the live slow-motion scale.
     commands.spawn((Text::new(""), TextFont::from_font_size(18.0), SlowMoText));
 }
 

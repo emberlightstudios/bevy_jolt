@@ -33,14 +33,17 @@ struct ClothDemo {
 }
 
 fn spawn_cloth_scene(mut commands: Commands, mut demo: ResMut<ClothDemo>) {
+    // Camera: looks at the banner from 8 m back and 4.5 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 4.5, 8.0).looking_at(Vec3::new(0.0, 4.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(3.0, 8.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Cloth banner: 16 x 12 particle sheet pinned along its top edge.
     let banner = commands
         .spawn((
             JoltSoftSharedSettings::cloth(GRID_NX, GRID_NZ, 0.25, 2),

@@ -24,19 +24,23 @@ struct RagdollDemo {
     doll: Entity,
 }
 fn spawn_ragdoll_scene(mut commands: Commands) {
+    // Camera: 6 m back and 2.5 m up, aimed at the torso.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 2.5, 6.0).looking_at(Vec3::new(0.0, 0.5, 0.0), Vec3::Y),
     ));
+    // Directional light from above and to the right.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(3.0, 8.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab for the ragdoll to land on.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Ragdoll: 11-part humanoid root, dropped just above the floor.
     let doll = commands
         .spawn((Transform::from_xyz(0.0, 0.5, 0.0), demo_humanoid(0)))
         .id();

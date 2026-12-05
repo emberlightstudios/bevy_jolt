@@ -29,10 +29,12 @@ struct CharacterDemo {
 }
 
 fn spawn_character_scene(mut commands: Commands) {
+    // Camera: 12 m back at 3 m up, looking at the walker's lane.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(-6.0, 3.0, 12.0).looking_at(Vec3::new(-6.0, 1.5, 1.5), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((DirectionalLight::default(),));
     // Floor plus a two-step staircase (0.2 m rises) the walker climbs.
     commands.spawn((
@@ -40,6 +42,7 @@ fn spawn_character_scene(mut commands: Commands) {
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Stairs: two fixed steps, 0.2 m rises, beside the walker's lane.
     for (stair_index, stair_top) in [0.2, 0.4].into_iter().enumerate() {
         commands.spawn((
             Transform::from_xyz(3.0 + stair_index as f32 * 1.0, stair_top - 0.5, 1.5),
@@ -48,6 +51,7 @@ fn spawn_character_scene(mut commands: Commands) {
         ));
     }
     let start_height = 1.0;
+    // Walker: kinematic character capsule that walks and climbs.
     let walker = commands
         .spawn((
             Transform::from_xyz(-6.0, start_height, 0.0),

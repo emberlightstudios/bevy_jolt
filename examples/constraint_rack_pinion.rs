@@ -35,10 +35,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: looks at the pinion and rack from 10 m back and 5 m right.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(5.0, 3.5, 10.0).looking_at(Vec3::new(0.0, 3.0, 0.0), Dir3::Y),
     ));
+    // Directional light: key light from over the camera's shoulder.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -46,6 +48,7 @@ fn spawn_scene(
         },
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(200.0, 2.0, 200.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.35, 0.35, 0.38))),
@@ -53,6 +56,7 @@ fn spawn_scene(
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // HUD: on-screen label naming the demo.
     commands.spawn((
         Text::new("rack-and-pinion (jack)"),
         Node {
@@ -67,6 +71,7 @@ fn spawn_scene(
     // mount geometry. The pinion spins about its own center on Z so the disc
     // faces the camera; the rack rides alongside it with teeth meshed.
     let face_rotation = Quat::from_rotation_x(core::f32::consts::FRAC_PI_2);
+    // Hinge anchor: invisible fixed pivot for the pinion.
     let hinge_anchor = commands
         .spawn((
             Transform::from_translation(PINION_POS),
@@ -74,6 +79,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::splat(0.1)),
         ))
         .id();
+    // Pinion: dynamic toothed disc that drives the rack.
     let pinion = commands
         .spawn((
             Mesh3d(meshes.add(Cylinder::new(0.5, 0.2))),
@@ -88,6 +94,7 @@ fn spawn_scene(
             )],
         ))
         .id();
+    // Slider anchor: invisible fixed guide above the rack.
     let slider_anchor = commands
         .spawn((
             Transform::from_translation(RACK_POS + Vec3::new(0.0, 1.5, 0.)),
@@ -95,6 +102,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::splat(0.1)),
         ))
         .id();
+    // Rack rail: dynamic bar the pinion drives up and down.
     let rack = commands
         .spawn((
             Mesh3d(meshes.add(Cuboid::new(0.25, 1.8, 0.25))),
@@ -104,6 +112,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::new(0.125, 0.9, 0.125)),
         ))
         .id();
+    // Hinge joint: pins the pinion to its fixed anchor.
     let hinge = commands
         .spawn(JoltJoint::hinge(
             hinge_anchor,
@@ -116,6 +125,7 @@ fn spawn_scene(
             JointSpace::World,
         ))
         .id();
+    // Slider joint: keeps the rack on its vertical guide.
     let slider = commands
         .spawn(JoltJoint::slider(
             slider_anchor,
@@ -129,6 +139,7 @@ fn spawn_scene(
             JointSpace::World,
         ))
         .id();
+    // Joint: rack-and-pinion mesh converting pinion spin to rack travel.
     let joint = commands
         .spawn(JoltJoint::rack_pinion(
             pinion,

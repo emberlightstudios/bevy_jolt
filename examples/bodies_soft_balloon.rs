@@ -27,19 +27,23 @@ struct BalloonDemo {
 }
 
 fn spawn_balloon_scene(mut commands: Commands, mut demo: ResMut<BalloonDemo>) {
+    // Camera: looks at the balloon from 10 m back and 5 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 5.0, 10.0).looking_at(Vec3::new(0.0, 3.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(3.0, 8.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // Balloon: pressurized sphere dropped from 6 m; squashes then re-inflates.
     let balloon = commands
         .spawn((
             JoltSoftSharedSettings::sphere(BALLOON_RADIUS, 10, 20),

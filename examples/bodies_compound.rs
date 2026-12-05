@@ -27,14 +27,17 @@ struct CompoundDemo {
 }
 
 fn spawn_compound_scene(mut commands: Commands) {
+    // Camera: looks at the compound row from 10 m back and 4 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 4.0, 10.0).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(3.0, 8.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: fixed 200 x 2 x 200 m slab under the whole row.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(0),

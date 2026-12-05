@@ -61,10 +61,12 @@ fn spawn_skin_scene(
     mut inverse_bindposes: ResMut<Assets<SkinnedMeshInverseBindposes>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: looks at the sheet from 8 m back and 4.5 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 4.5, 8.0).looking_at(Vec3::new(0.0, 4.0, 0.0), Vec3::Y),
     ));
+    // Directional light.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(3.0, 8.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
@@ -142,6 +144,7 @@ fn spawn_skin_scene(
         .iter()
         .map(|joint_rest| Mat4::from_translation(*joint_rest).inverse())
         .collect();
+    // Skin: high-res 33 x 25 visible mesh, GPU-bent by the sim joints.
     commands.spawn((
         Mesh3d(meshes.add(skin_mesh)),
         MeshMaterial3d(materials.add(StandardMaterial {

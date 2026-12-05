@@ -16,6 +16,7 @@ fn main() {
 }
 
 fn spawn_query_scene(mut commands: Commands) {
+    // Floor: 200 x 2 x 200 m fixed slab.
     commands.spawn((
         Transform::from_xyz(0.0, -1.0, 0.0),
         JoltBody::fixed(0),

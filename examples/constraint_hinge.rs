@@ -31,10 +31,12 @@ fn spawn_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Camera: looks at the flap from 10 m back and 3.5 m up.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 3.5, 10.0).looking_at(Vec3::new(0.5, 2.5, 0.0), Dir3::Y),
     ));
+    // Directional light: key light from over the camera's shoulder.
     commands.spawn((
         DirectionalLight {
             illuminance: 3000.0,
@@ -42,6 +44,7 @@ fn spawn_scene(
         },
         Transform::from_xyz(4.0, 8.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    // Floor: 200 x 2 x 200 m fixed slab.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(200.0, 2.0, 200.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.35, 0.35, 0.38))),
@@ -49,6 +52,7 @@ fn spawn_scene(
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(100.0, 1.0, 100.0)),
     ));
+    // HUD: on-screen label naming the demo.
     commands.spawn((
         Text::new("hinge (flap)"),
         Node {
@@ -59,6 +63,7 @@ fn spawn_scene(
         },
     ));
 
+    // Post: fixed upright the hinge is pinned to.
     let post = commands
         .spawn((
             Mesh3d(meshes.add(Cuboid::new(0.4, 3.5, 0.4))),
@@ -68,6 +73,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::new(0.2, 1.75, 0.2)),
         ))
         .id();
+    // Axle: fixed bar marking the hinge axis.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(0.1, 0.1, 0.6))),
         MeshMaterial3d(materials.add(Color::srgb(0.45, 0.45, 0.5))),
@@ -75,6 +81,7 @@ fn spawn_scene(
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(0.05, 0.05, 0.3)),
     ));
+    // Flap: dynamic panel swinging on the hinge.
     let panel = commands
         .spawn((
             Mesh3d(meshes.add(Cuboid::new(1.6, 2.4, 0.2))),
@@ -84,6 +91,7 @@ fn spawn_scene(
             JoltShape::box_shape(Vec3::new(0.8, 1.2, 0.1)),
         ))
         .id();
+    // Joint: limited hinge between post and flap, with a motor drive.
     let joint = commands
         .spawn((
             JoltJoint::hinge_limited(

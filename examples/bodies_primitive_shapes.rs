@@ -24,10 +24,12 @@ struct ShapeDemo {
 }
 
 fn spawn_shape_scene(mut commands: Commands, mut demo: ResMut<ShapeDemo>) {
+    // Camera: 12 m back down -z, 6 m up, looking along the ramp lane.
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(11.0, 6.0, -12.0).looking_at(Vec3::new(11.0, 1.0, 0.0), Vec3::Y),
     ));
+    // Directional light from above and to the left.
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(-4.0, 10.0, -6.0).looking_at(Vec3::ZERO, Vec3::Y),
@@ -38,6 +40,7 @@ fn spawn_shape_scene(mut commands: Commands, mut demo: ResMut<ShapeDemo>) {
         JoltBody::fixed(0),
         JoltShape::box_shape(Vec3::new(30.0, 1.0, 10.0)),
     ));
+    // Ramp: fixed wedge tilted -0.25 rad, 8 x 0.5 x 6 m.
     let ramp_body = commands
         .spawn((
             Transform::from_xyz(12.0, 0.5, 0.0).with_rotation(Quat::from_rotation_z(-0.25)),
