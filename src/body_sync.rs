@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::physics_world::{CompoundPart, PhysicsShape};
+use crate::physics_world::{CompoundGeometry, CompoundPart, PhysicsShape};
 use crate::plugin::JoltPhysicsWorld;
 
 /// Rigid-body descriptor: motion type + collision layer. Add alongside a
@@ -174,6 +174,49 @@ impl JoltShape {
         }))
     }
 
+    /// One body from primitive [`JoltShape`]s and where each sits: each piece
+    /// is `(shape, offset)` or `(shape, offset, rotation)`. The shape must be
+    /// a box, sphere or capsule — a hull, mesh, heightfield or nested compound
+    /// panics, because a compound part is a primitive. At most 16 parts; empty
+    /// rejects at bake. Same result as [`JoltShape::compound`], without
+    /// spelling out `CompoundPart`s.
+    pub fn compound_of<I>(pieces: I) -> Self
+    where
+        I: IntoIterator,
+        I::Item: Into<CompoundPiece>,
+    {
+        let parts = pieces
+            .into_iter()
+            .map(Into::into)
+            .map(|piece: CompoundPiece| {
+                let part_geometry = match &*piece.shape.0 {
+                    PhysicsShape::Box { half_extents } => CompoundGeometry::Box {
+                        part_half_extents: *half_extents,
+                    },
+                    PhysicsShape::Sphere { sphere_radius } => CompoundGeometry::Sphere {
+                        part_radius: *sphere_radius,
+                    },
+                    PhysicsShape::Capsule {
+                        capsule_half_height,
+                        capsule_radius,
+                    } => CompoundGeometry::Capsule {
+                        part_half_height: *capsule_half_height,
+                        part_radius: *capsule_radius,
+                    },
+                    other => panic!(
+                        "a compound piece must be a box, sphere or capsule; got {other:?}"
+                    ),
+                };
+                CompoundPart {
+                    part_geometry,
+                    part_offset: piece.offset,
+                    part_rotation: piece.rotation,
+                }
+            })
+            .collect();
+        Self::compound(parts)
+    }
+
     /// Shrink-wrapped convex lump from a point soup. Any motion: dynamics
     /// tumble it. Rocks, crates, wreckage.
     pub fn hull(hull_points: Vec<Vec3>) -> Self {
@@ -198,6 +241,36 @@ impl JoltShape {
             field_width,
             field_cell,
         }))
+    }
+}
+
+/// One piece of a compound shape: a primitive [`JoltShape`] — box, sphere or
+/// capsule — plus where it sits relative to the body origin. Build one from
+/// `(shape, offset)` for an unrotated piece or `(shape, offset, rotation)`.
+#[derive(Clone, Debug)]
+pub struct CompoundPiece {
+    pub shape: JoltShape,
+    pub offset: Vec3,
+    pub rotation: Quat,
+}
+
+impl From<(JoltShape, Vec3)> for CompoundPiece {
+    fn from((shape, offset): (JoltShape, Vec3)) -> Self {
+        Self {
+            shape,
+            offset,
+            rotation: Quat::IDENTITY,
+        }
+    }
+}
+
+impl From<(JoltShape, Vec3, Quat)> for CompoundPiece {
+    fn from((shape, offset, rotation): (JoltShape, Vec3, Quat)) -> Self {
+        Self {
+            shape,
+            offset,
+            rotation,
+        }
     }
 }
 

@@ -23,8 +23,8 @@ pub use crate::body_forces::{
     JoltRestitution, JoltSleeping, JoltTeleport,
 };
 pub use crate::body_sync::{
-    apply_pending_disables, bake_jolt_disabled, remove_jolt_disabled, JoltBody, JoltBodyId,
-    JoltDisabled, JoltMotion, JoltShape, PreviousBodyTransform,
+    apply_pending_disables, bake_jolt_disabled, remove_jolt_disabled, CompoundPiece, JoltBody,
+    JoltBodyId, JoltDisabled, JoltMotion, JoltShape, PreviousBodyTransform,
 };
 pub use crate::buoyancy::{JoltBuoyant, JoltWater};
 pub use crate::character::{

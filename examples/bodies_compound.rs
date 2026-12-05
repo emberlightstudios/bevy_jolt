@@ -4,7 +4,7 @@
 //! resting poses, then it exits.
 
 use bevy::prelude::*;
-use bevy_jolt::{CompoundGeometry, CompoundPart, JoltBody, JoltDebugPlugin, JoltPlugin, JoltShape};
+use bevy_jolt::{JoltBody, JoltDebugPlugin, JoltPlugin, JoltShape};
 
 const SETTLE_TICKS: u32 = 300;
 
@@ -26,14 +26,6 @@ struct CompoundDemo {
     mesh_hammer_body: Entity,
 }
 
-fn box_part(part_offset: Vec3, part_half_extents: Vec3) -> CompoundPart {
-    CompoundPart {
-        part_geometry: CompoundGeometry::Box { part_half_extents },
-        part_offset,
-        part_rotation: Quat::IDENTITY,
-    }
-}
-
 fn spawn_compound_scene(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
@@ -50,15 +42,15 @@ fn spawn_compound_scene(mut commands: Commands) {
     ));
     // Compound table: 1.6 x 0.1 x 1.0 top at 0.75 plus four legs. The
     // original: hollow under-top a ball could roll through.
-    let mut table_parts = vec![box_part(
+    let mut table_parts = vec![(
+        JoltShape::box_shape(Vec3::new(0.8, 0.05, 0.5)),
         Vec3::new(0.0, 0.75, 0.0),
-        Vec3::new(0.8, 0.05, 0.5),
     )];
     for leg_x in [-0.7, 0.7] {
         for leg_z in [-0.4, 0.4] {
-            table_parts.push(box_part(
+            table_parts.push((
+                JoltShape::box_shape(Vec3::new(0.05, 0.35, 0.05)),
                 Vec3::new(leg_x, 0.35, leg_z),
-                Vec3::new(0.05, 0.35, 0.05),
             ));
         }
     }
@@ -66,7 +58,7 @@ fn spawn_compound_scene(mut commands: Commands) {
         .spawn((
             Transform::from_xyz(-3.5, 2.0, 0.0),
             JoltBody::dynamic(0),
-            JoltShape::compound(table_parts),
+            JoltShape::compound_of(table_parts),
         ))
         .id();
     // Hull table: same corners shrink-wrapped. Feet are hull extremes so it
@@ -97,9 +89,15 @@ fn spawn_compound_scene(mut commands: Commands) {
         .spawn((
             Transform::from_xyz(1.5, 2.0, 0.0),
             JoltBody::dynamic(0),
-            JoltShape::compound(vec![
-                box_part(Vec3::new(0.0, 0.5, 0.0), Vec3::new(0.25, 0.1, 0.1)),
-                box_part(Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.06, 0.4, 0.06)),
+            JoltShape::compound_of([
+                (
+                    JoltShape::box_shape(Vec3::new(0.25, 0.1, 0.1)),
+                    Vec3::new(0.0, 0.5, 0.0),
+                ),
+                (
+                    JoltShape::box_shape(Vec3::new(0.06, 0.4, 0.06)),
+                    Vec3::new(0.0, 0.0, 0.0),
+                ),
             ]),
         ))
         .id();
