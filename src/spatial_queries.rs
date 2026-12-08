@@ -7,8 +7,8 @@
 
 use bevy::prelude::Vec3;
 use jolt_sys::{
-    bjolt_cast_ray_all, bjolt_cast_shape_all, bjolt_collide_point_all, bjolt_overlap_shape_all,
-    BJoltWorld,
+    bjolt_cast_ray, bjolt_cast_ray_all, bjolt_cast_shape_all, bjolt_collide_point_all,
+    bjolt_overlap_shape_all, BJoltWorld,
 };
 
 /// Max hits any batch query reports. Nearest-first, so overflow drops the
@@ -59,6 +59,36 @@ impl QueryProbe {
             QueryProbe::Sphere { probe_radius } => (probe_radius, 0.0, 0.0),
         }
     }
+}
+
+/// Closest body a ray hits, if any. Stops at the first hit instead of
+/// gathering every body. `ray_direction` sets both direction and reach:
+/// hits past `origin + direction` are not reported.
+pub fn cast_ray(
+    world_ptr: *mut BJoltWorld,
+    ray_origin: Vec3,
+    ray_direction: Vec3,
+) -> Option<RayHit> {
+    let mut hit_body = 0u32;
+    let mut hit_fraction = 0.0f32;
+    let hit = unsafe {
+        bjolt_cast_ray(
+            world_ptr,
+            ray_origin.x,
+            ray_origin.y,
+            ray_origin.z,
+            ray_direction.x,
+            ray_direction.y,
+            ray_direction.z,
+            &mut hit_body,
+            &mut hit_fraction,
+        )
+    };
+    hit.then(|| RayHit {
+        hit_body_id: hit_body,
+        hit_fraction,
+        hit_contact: ray_origin + ray_direction * hit_fraction,
+    })
 }
 
 /// Every body a ray passes through, nearest first. Empty when the ray hits

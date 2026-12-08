@@ -986,9 +986,7 @@ impl JoltWorld {
     /// Closest body a ray hits, if any. `ray_direction` sets both direction
     /// and reach: hits past `origin + direction` are not reported.
     pub fn cast_ray(&self, ray_origin: Vec3, ray_direction: Vec3) -> Option<RayHit> {
-        crate::spatial_queries::cast_ray_all(self.world_ptr, ray_origin, ray_direction)
-            .into_iter()
-            .next()
+        crate::spatial_queries::cast_ray(self.world_ptr, ray_origin, ray_direction)
     }
 
     /// Every body a ray passes through, nearest first. Empty on a miss.

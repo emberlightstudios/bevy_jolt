@@ -1,5 +1,6 @@
-//! Spatial queries: one ray, one point, one overlap box, one sphere sweep
-//! against a known stack of boxes. Prints every hit and exits.
+//! Spatial queries: single-hit and all-hits rays, one point, one overlap box,
+//! one sphere sweep against a known stack of boxes. Prints every hit and
+//! exits.
 
 use bevy::prelude::*;
 use bevy_jolt::{JoltBody, JoltPhysicsWorld, JoltPlugin, JoltShape, QueryProbe};
@@ -59,6 +60,32 @@ fn run_queries(
         );
     }
     assert!(row_hits.len() >= 3, "ray should cross all three boxes");
+
+    // Single-hit cast on the same line: stops at the first box it meets, and
+    // it must agree with the nearest batch hit.
+    let first_hit = physics_world
+        .cast_ray(Vec3::new(-6.0, 0.5, 0.0), Vec3::new(12.0, 0.0, 0.0))
+        .expect("row ray should hit the first box");
+    println!(
+        "single ray down the row: body={} fraction={:.3}",
+        first_hit.hit_body_id, first_hit.hit_fraction
+    );
+    assert_eq!(
+        first_hit.hit_body_id, row_hits[0].hit_body_id,
+        "single cast should return the nearest batch hit"
+    );
+    assert!(
+        (first_hit.hit_fraction - row_hits[0].hit_fraction).abs() < f32::EPSILON,
+        "single cast should report the same fraction as the batch query"
+    );
+
+    // Same line, reach cut before the first box: nothing in range.
+    assert!(
+        physics_world
+            .cast_ray(Vec3::new(-6.0, 0.5, 0.0), Vec3::new(3.0, 0.0, 0.0))
+            .is_none(),
+        "short ray should stop short of the boxes"
+    );
 
     // Straight down over the middle box: closest hit is its lid.
     let down_hit = physics_world
