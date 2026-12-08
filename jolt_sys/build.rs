@@ -66,10 +66,20 @@ fn main() {
     let target_is_x86 = std::env::var("CARGO_CFG_TARGET_ARCH")
         .is_ok_and(|target_arch| target_arch == "x86_64" || target_arch == "x86");
 
+    let shim_sources = [
+        "wrapper/world.cpp",
+        "wrapper/queries.cpp",
+        "wrapper/constraints.cpp",
+        "wrapper/vehicles.cpp",
+        "wrapper/characters.cpp",
+        "wrapper/soft_body.cpp",
+        "wrapper/ragdoll.cpp",
+    ];
+
     let mut shim = cc::Build::new();
     shim.cpp(true)
         .std("c++17")
-        .file("wrapper/wrapper.cpp")
+        .files(shim_sources)
         .include(&jolt_root)
         .define("NDEBUG", None)
         .define("JPH_OBJECT_STREAM", None)
@@ -97,5 +107,8 @@ fn main() {
             .flag("-mf16c");
     }
     shim.compile("jolt_shim");
-    println!("cargo:rerun-if-changed=wrapper/wrapper.cpp");
+    println!("cargo:rerun-if-changed=wrapper/internal.h");
+    for shim_source in shim_sources {
+        println!("cargo:rerun-if-changed={shim_source}");
+    }
 }

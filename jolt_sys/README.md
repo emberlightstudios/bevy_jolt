@@ -2,26 +2,36 @@
 
 Raw `extern "C"` bindings to Jolt Physics. Builds the Jolt static library
 from the vendored checkout and exposes a flat C ABI over a C++ shim
-(`wrapper/wrapper.cpp`). No Bevy, no game logic, no opinions.
+(`wrapper/`). No Bevy, no game logic, no opinions.
 
 ## Layout
 
 - `vendor/JoltPhysics/` — upstream Jolt source, untouched.
-- `wrapper/wrapper.cpp` — the only hand-written C++. One `BJoltWorld`
-  struct owns everything (world, job system, registries, listeners);
-  every `bjolt_*` function takes the world pointer first.
-- `src/lib.rs` — `unsafe extern "C"` declarations mirroring the wrapper.
-  If you add a wrapper function, declare it here with identical types.
+- `wrapper/internal.h` — the shim's shared surface: Jolt includes, FFI caps,
+  collision filters, and the `BJoltWorld` struct (world, job system,
+  registries, listeners). Every `bjolt_*` function takes the world pointer
+  first.
+- `wrapper/world.cpp` — world lifecycle, body creation/state, forces, and
+  step-event drains.
+- `wrapper/queries.cpp` — rays, points, overlaps, sweeps.
+- `wrapper/constraints.cpp` — two-body joints, motors, path cart.
+- `wrapper/vehicles.cpp` — wheeled, tracked, motorcycle.
+- `wrapper/characters.cpp` — `CharacterVirtual` and rigid `Character`.
+- `wrapper/soft_body.cpp` — shared settings, creation, vertex probes.
+- `wrapper/ragdoll.cpp` — ragdoll build/create/drive.
+- `src/lib.rs` — `unsafe extern "C"` declarations mirroring the shim.
+  If you add a shim function, declare it here with identical types.
 
 ## Rules for agents touching this crate
 
-1. **No header file.** `wrapper.cpp` compiles directly via cmake — there is
-   no `wrapper.h` to update. Includes live at the top of the cpp.
-2. **New Jolt class = new include.** Every shape/constraint/listener header
-   must be included explicitly (e.g. `ConvexHullShape.h`,
-   `BodyActivationListener.h`). A missing include surfaces as
-   `undefined class` / `unidentified identifier`, never as a Rust error —
-   check the C++ log first when `cargo check -p jolt_sys` fails.
+1. **One internal header.** `wrapper/internal.h` is the only header; each
+   subsystem cpp is a separate translation unit that includes it. Jolt
+   includes, shared constants, and `BJoltWorld` live there. A missing include
+   surfaces as `undefined class` / `unidentified identifier`, never as a Rust
+   error — check the C++ log first when `cargo check -p jolt_sys` fails.
+2. **New Jolt class = new include** in `internal.h`. Every
+   shape/constraint/listener header must be included explicitly (e.g.
+   `ConvexHullShape.h`, `BodyActivationListener.h`).
 3. **Signatures must match exactly** across cpp definition ↔ `lib.rs`
    declaration ↔ bevy_jolt import. A dropped parameter in any one of the
    three reads as "not found in scope" downstream, far from the cause.
@@ -76,5 +86,6 @@ FFI correctness is proven through `bevy_jolt/tests/` (hull/mesh/heightfield
 cooks, sleep/wake round-trips).
 Build check is `cargo check -p jolt_sys --offline`. If the C++ changed but
 cargo reports success anyway, the build fingerprint is stale — `build.rs`
-only watches `wrapper/wrapper.cpp`, and some editors preserve mtimes:
-`touch wrapper/wrapper.cpp src/lib.rs` forces a real rebuild.
+watches `wrapper/internal.h` and `wrapper/*.cpp`, and some editors preserve
+mtimes: `touch wrapper/internal.h wrapper/*.cpp src/lib.rs` forces a real
+rebuild.

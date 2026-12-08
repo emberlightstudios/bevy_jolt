@@ -1,5 +1,4 @@
-//! Raw `extern "C"` bindings to Jolt Physics via the shim in
-//! `wrapper/wrapper.cpp`.
+//! Raw `extern "C"` bindings to Jolt Physics via the shim in `wrapper/`.
 //!
 //! This crate owns the CMake build of the Jolt static library and the raw
 //! function declarations. Everything here is `unsafe`. Safe wrappers live in
@@ -33,7 +32,7 @@ pub const JOINT_SPACE_WORLD: u8 = 0;
 pub const JOINT_SPACE_LOCAL_TO_BODY_COM: u8 = 1;
 
 /// Caps for the vehicle/path FFI arrays. Must match `BJOLT_MAX_*` in
-/// `wrapper/wrapper.cpp`.
+/// `wrapper/internal.h`.
 pub const MAX_VEHICLE_WHEELS: usize = 8;
 pub const MAX_VEHICLE_DIFFS: usize = 4;
 pub const MAX_VEHICLE_ROLL_BARS: usize = 2;
