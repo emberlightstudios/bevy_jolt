@@ -79,8 +79,9 @@ pub mod prelude {
     pub use crate::body_sync::{JoltBody, JoltBodyId, JoltDisabled, JoltMotion, JoltShape};
     pub use crate::buoyancy::{JoltBuoyant, JoltWater};
     pub use crate::character::{
-        JoltCharacter, JoltCharacterGround, JoltCharacterTeleport, JoltCharacterVelocity,
-        JoltRigidCharacter, JoltRigidCharacterTeleport, JoltRigidCharacterVelocity,
+        CharacterGround, JoltCharacter, JoltCharacterGround, JoltCharacterTeleport,
+        JoltCharacterVelocity, JoltRigidCharacter, JoltRigidCharacterTeleport,
+        JoltRigidCharacterVelocity,
     };
     pub use crate::contact_events::{JoltContactAdded, JoltContactRemoved, JoltSensor};
     pub use crate::debug_draw::JoltDebugPlugin;
